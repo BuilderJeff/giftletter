@@ -81,6 +81,6 @@ test("modelToText includes the signer and every statement", () => {
 
 test("no em dashes or exclamation marks in letter wording", () => {
   const all = ["en", "es"].map((l) => G.modelToText(model("donor_name,date,amount,goods_description,goods_value\nAna,2026-12-12,300,a mug,5\n", l))).join("\n");
-  assert.ok(!all.includes("—"));
+  assert.ok(!all.includes("\u2014"));
   assert.ok(!all.includes("!"));
 });
