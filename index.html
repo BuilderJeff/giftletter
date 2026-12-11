@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>giftletter: donation acknowledgment letters from a spreadsheet</title>
+  <meta name="description" content="Turn a spreadsheet of gifts into written donation acknowledgment letters in English and Spanish. Runs in your browser. Nothing is uploaded.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the tool</a>
+
+  <header class="top">
+    <div class="wrap">
+      <p class="brand">giftletter</p>
+      <p class="tag">Donation acknowledgment letters from a spreadsheet of gifts</p>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+
+    <section class="notice" aria-label="Privacy and legal notice">
+      <p><strong>Your data stays here.</strong> This page works offline. It does not upload your gift list anywhere, and it does not save it. Closing the tab clears it.</p>
+      <p><strong>Not legal or tax advice.</strong> The letters follow the wording rules in IRS Publication 1771. Your own tax adviser has the final say, and some situations are not covered (see the README).</p>
+    </section>
+
+    <section aria-labelledby="h-org">
+      <h2 id="h-org"><span class="num">1</span> Your organization</h2>
+      <form id="org-form" autocomplete="off" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="org-name">Organization name</label>
+            <input id="org-name" name="name" type="text" required>
+          </div>
+          <div class="field">
+            <label for="org-ein">EIN <span class="hint">(optional, printed on the letter)</span></label>
+            <input id="org-ein" name="ein" type="text" inputmode="numeric" placeholder="00-0000000">
+          </div>
+          <div class="field wide">
+            <label for="org-address">Mailing address</label>
+            <textarea id="org-address" name="address" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label for="org-signer">Signed by</label>
+            <input id="org-signer" name="signer" type="text">
+          </div>
+          <div class="field">
+            <label for="org-title">Title</label>
+            <input id="org-title" name="title" type="text">
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="opt-year">Tax year of the gifts</label>
+            <input id="opt-year" type="number" min="2000" max="2100" step="1">
+          </div>
+          <div class="field">
+            <label for="opt-date">Date on the letters</label>
+            <input id="opt-date" type="date">
+          </div>
+          <div class="field">
+            <label for="opt-lang">Letter language</label>
+            <select id="opt-lang">
+              <option value="en">English</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="both">English and Spanish on each letter</option>
+            </select>
+            <p class="hint">A donor's own language column in the spreadsheet wins over this.</p>
+          </div>
+          <div class="field">
+            <label for="opt-mode">One letter per</label>
+            <select id="opt-mode">
+              <option value="annual">donor for the year (year-end summary)</option>
+              <option value="each">gift</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="checks">
+          <label class="check"><input id="opt-small" type="checkbox" checked> Also make a thank-you letter for gifts under $250. The IRS does not require one, but donors who do not itemize may want a record.</label>
+          <label class="check"><input id="opt-remember" type="checkbox"> Remember these organization details on this computer. Gifts are never saved.</label>
+        </div>
+      </form>
+    </section>
+
+    <section aria-labelledby="h-gifts">
+      <h2 id="h-gifts"><span class="num">2</span> Your gifts</h2>
+      <p>Open your spreadsheet and save it as CSV, then choose the file. Columns needed: donor_name, date, amount. The template lists the optional ones. Spanish column names such as nombre, fecha and monto also work.</p>
+      <div class="actions">
+        <label class="btn" for="file">Choose a CSV file</label>
+        <input id="file" class="visually-hidden" type="file" accept=".csv,text/csv,text/plain">
+        <button type="button" class="btn ghost" id="btn-sample">Load sample data</button>
+        <button type="button" class="btn ghost" id="btn-template">Download CSV template</button>
+        <button type="button" class="btn ghost" id="btn-clear">Clear everything</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <div id="problems" hidden>
+        <h3>Check these rows</h3>
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Rows with problems</caption>
+            <thead><tr><th scope="col">Line</th><th scope="col">Kind</th><th scope="col">What to fix</th></tr></thead>
+            <tbody id="problems-body"></tbody>
+          </table>
+        </div>
+        <p class="hint">Lines match your spreadsheet, where line 1 is the header. A row marked error is left out of the letters until you fix it and choose the file again. A warning keeps the row.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-letters" id="letters-section" hidden>
+      <h2 id="h-letters"><span class="num">3</span> Your letters</h2>
+      <p id="letters-summary"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="btn-print">Print or save as PDF</button>
+        <button type="button" class="btn ghost" id="btn-text">Download letters as text (for email)</button>
+        <button type="button" class="btn ghost" id="btn-log">Download tracking sheet (CSV)</button>
+        <button type="button" class="btn ghost" id="btn-issues">Download problem list (CSV)</button>
+      </div>
+      <p class="hint">In the print window, choose Save as PDF to get a file. Letters start on a new page each. Turn off headers and footers for a cleaner page.</p>
+
+      <div id="letter-list" class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Donors who will get a letter</caption>
+          <thead><tr><th scope="col">Donor</th><th scope="col" class="num-col">Gifts</th><th scope="col" class="num-col">Total cash</th><th scope="col">IRS needs a letter</th></tr></thead>
+          <tbody id="letter-list-body"></tbody>
+        </table>
+      </div>
+
+      <h3>Preview</h3>
+      <div id="preview"></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>giftletter is free and open source under the MIT license. Written by Jeffrey Adrian. The wording rules come from IRS Publication 1771 (Rev. 11-2023).</p>
+  </footer>
+
+  <script src="js/core.js"></script>
+  <script src="js/letters.js"></script>
+  <script src="js/sample.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
