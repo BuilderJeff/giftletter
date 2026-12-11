@@ -1,0 +1,14 @@
+{
+  "name": "giftletter",
+  "version": "0.1.0",
+  "description": "Make IRS-style donation acknowledgment letters from a spreadsheet of gifts. Runs in your browser. Nothing is uploaded.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
